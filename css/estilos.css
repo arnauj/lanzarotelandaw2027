@@ -1,9 +1,11 @@
 
 
 
-.error label,.error input{
+.error label,.error input,.error{
     color:#ff0000;
 }
+
+.errorspan{font-size: 10px;}
 
 .error input{
     border:1px solid #ff0000;
