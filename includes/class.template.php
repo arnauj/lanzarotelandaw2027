@@ -29,6 +29,39 @@ class Template{
 
     }
 
+    static function seccion()
+    {   
+        $contenido = '';
+        
+        switch(Campo::val('seccion'))
+        {
+            case 'usuarios':
+                               
+                $contenido = UsuarioControlador::pintar();
+
+            break;
+
+            default:
+
+
+                $contenido = PortadaControlador::pintar();
+                
+            break;
+        }
+
+        return $contenido;
+
+    }
+
+
+    static function volver($url_volver,$h1)
+    {
+        return "
+            <a href=\"{$url_volver}\" class=\"btn-solid theme-info mb-5\">Volver <i class=\"bi bi-arrow-return-left\"></i></a>
+            <h1>{$h1}</h1>
+        ";
+    }
+
 
 
     static function header($titulo,$descripcion='')

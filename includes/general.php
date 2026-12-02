@@ -30,7 +30,18 @@ spl_autoload_register(function ($class_name) {
         break;
 
         default:
-            $subdirectorio = 'modelo/';
+
+            /*
+            if (strpos($class_name,'Controlador'))
+            {
+                $subdirectorio = 'controlador/';    
+            }
+            else
+                $subdirectorio = 'modelo/';
+            */
+
+
+            $subdirectorio = strpos($class_name,'Controlador')? 'controlador/' : 'modelo/';
         break;
 
     }

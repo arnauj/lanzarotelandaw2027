@@ -6,6 +6,8 @@ class Formulario
     static $elementos = [];
     static $numero_errores = 0;
 
+    static $cabecera = '';
+
     static function cargar_elemento($elemento)
     {
         self::$elementos[] = $elemento;
@@ -43,9 +45,14 @@ class Formulario
             $elemento->disabled = $disabled;
         }
     }
+    
+    static function cabecera($cabecera)
+    {
+        self::$cabecera = $cabecera;
+    }
 
 
-    static function pintar($action,$boton_enviar,$mensaje_exito,$metodo = 'POST')
+    static function pintar($action,$boton_enviar=false,$mensaje_exito=false,$metodo = 'POST')
     {
         $contenido = '';
 
@@ -55,12 +62,27 @@ class Formulario
             $contenido .= $elemento->pintar();
         }
 
+        $html_mensaje_exito = '';
+        if ($mensaje_exito)
+        {
+            $html_mensaje_exito = "                                
+                <div class=\"alert theme-success  mb-5 mt-5\" role=\"alert\">
+                    <p>". Idioma::lit('operacion_exito') ."</p>
+                </div>
+            ";
+        }
 
-        return "
-            {$mensaje_exito}
+        $html_boton_alta = '';
+
+        if($boton_enviar)
+            $html_boton_alta = "<input type=\"submit\" class=\"theme-primary btn-solid btn-styled\" value=\"". OPERACION ." de usuario\" />";
+
+
+        return self::$cabecera . "
+            {$html_mensaje_exito}
             <form id=\"formGeneral\" action=\"{$action}\" method=\"{$metodo}\">
             {$contenido}
-            {$boton_enviar}
+            {$html_boton_alta}
             </form>
         
         ";
