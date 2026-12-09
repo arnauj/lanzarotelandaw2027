@@ -55,7 +55,7 @@ class Elemento
 
         return "
             {$this->previo_envoltorio}
-            <input {$this->disabled} value=\"". Campo::val($this->nombre) ."\" name=\"{$this->nombre}\" type=\"{$this->type}\" class=\"{$this->style} form-control\" id=\"id{$this->nombre}\" placeholder=\"". Idioma::lit('placeholder_'.$this->nombre) ."\" >
+            <input {$this->disabled} value=\"". htmlspecialchars((string) (Campo::val($this->nombre) ?? ''), ENT_QUOTES, 'UTF-8') ."\" name=\"{$this->nombre}\" type=\"{$this->type}\" class=\"{$this->style} form-control\" id=\"id{$this->nombre}\" placeholder=\"". Idioma::lit('placeholder_'.$this->nombre) ."\" >
             {$this->literal_error}
             {$this->post_envoltorio}
             

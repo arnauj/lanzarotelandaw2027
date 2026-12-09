@@ -33,8 +33,10 @@ class Modelo
     function eliminar($id)
     {
         $query = new Query("
-            DELETE FROM {$this->tabla} WHERE id = '{$id}';
-        ");
+            DELETE FROM {$this->tabla} WHERE id = ?;
+        ", [(int) $id]);
+
+        return $query->total;
     }
 
 
@@ -43,10 +45,13 @@ class Modelo
         $query = new Query("
             SELECT *
             FROM {$this->tabla}
-            WHERE id = '{$id}';
-        ");
+            WHERE id = ?;
+        ", [(int) $id]);
 
         $registro = $query->recuperar();
+
+        if (!$registro)
+            return null;
 
         $this->inicializar($registro);
 
@@ -67,70 +72,66 @@ class Modelo
 
 
 
+    //Los nombres de columna no pueden ir como parámetros: se validan contra un patrón seguro
+    protected function validar_columnas($registro)
+    {
+        foreach(array_keys($registro) as $clave)
+        {
+            if (!preg_match('/^[a-z_][a-z0-9_]*$/i', $clave))
+                throw new InvalidArgumentException("Nombre de columna no válido: {$clave}");
+        }
+    }
+
+
     function insertar($registro)
     {
-        $claves_insertar = $values_insertar = '';
+        $this->validar_columnas($registro);
 
+        $columnas   = array_keys($registro);
+        $marcadores = array_fill(0, count($columnas), '?');
 
-        foreach($registro as $clave => $valor)
-        {
+        $columnas[]   = 'fecha_alta';
+        $marcadores[] = 'now()';
+        $columnas[]   = 'ip_alta';
+        $marcadores[] = '?';
 
-            $claves_insertar .= " {$clave}, ";
-            $values_insertar .= " '{$valor}', ";    
-        }
+        $valores   = array_values($registro);
+        $valores[] = $_SERVER['SERVER_ADDR'] ?? '';
 
+        $query = new Query("
+            INSERT INTO {$this->tabla} (". implode(', ', $columnas) .")
+            VALUES (". implode(', ', $marcadores) .");
+        ", $valores);
 
-        $sql = "
-            INSERT INTO {$this->tabla}
-            (
-                 {$claves_insertar}
-
-                 fecha_alta   
-                ,ip_alta      
-
-            )
-            VALUES
-            (
-                {$values_insertar}
-
-
-                 now()
-                ,'". $_SERVER['SERVER_ADDR']    ."'
-                
-            );
-        
-        ";
-
-        //echo $sql;exit;
-
-
-        $query = new Query($sql);
-
-        return $query->total;
+        return $query->total ? $query->getLastInsertId() : 0;
 
     }
 
 
     function modificar($registro,$id)
     {
+        $this->validar_columnas($registro);
+
         $updates = '';
 
-        foreach($registro as $clave => $valor)
+        foreach(array_keys($registro) as $clave)
         {
-            $updates .= " {$clave} = '{$valor}', ";
+            $updates .= " {$clave} = ?, ";
         }
 
+        $valores   = array_values($registro);
+        $valores[] = $_SERVER['SERVER_ADDR'] ?? '';
+        $valores[] = (int) $id;
 
         $query = new Query("
             UPDATE {$this->tabla}
 
             SET {$updates}
                 fecha_modi         = now()
-                ,ip_modi            = '". $_SERVER['SERVER_ADDR']    ."'
+                ,ip_modi            = ?
 
-            WHERE id = '{$id}'
-        
-        ");
+            WHERE id = ?
+        ", $valores);
 
         return $query->total;
     }

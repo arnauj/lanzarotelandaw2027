@@ -78,6 +78,8 @@ class Formulario
             $html_boton_alta = "<input type=\"submit\" class=\"theme-primary btn-solid btn-styled\" value=\"". OPERACION ." de usuario\" />";
 
 
+        $action = htmlspecialchars($action, ENT_QUOTES, 'UTF-8');
+
         return self::$cabecera . "
             {$html_mensaje_exito}
             <form id=\"formGeneral\" action=\"{$action}\" method=\"{$metodo}\">

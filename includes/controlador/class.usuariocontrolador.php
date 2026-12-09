@@ -80,15 +80,148 @@ class UsuarioControlador
     }
     static function modi()
     {
-        
+        define("OPERACION", Idioma::lit('modificacion'));
+
+        $id = (string) Campo::val('id');
+
+        if (!ctype_digit($id))
+            self::redirigir_listado();
+
+        $usuario  = new Usuario();
+        $registro = $usuario->recuperar($id);
+
+        if (!$registro)
+            self::redirigir_listado();
+
+        self::inicializar_elementos();
+
+        $boton_enviar  = true;
+        $mensaje_exito = false;
+
+        if (self::enviado())
+        {
+            //Se validan y guardan los valores enviados
+            if (!Formulario::validacion())
+            {
+                $usuario->modificar([
+                     'nombre'           => Campo::val('nombre')
+                    ,'apellido1'        => Campo::val('apellido1')
+                    ,'apellido2'        => Campo::val('apellido2')
+                    ,'fecha_nacimiento' => Campo::val('fecha_nacimiento')
+                    ,'email'            => Campo::val('email')
+                ], $id);
+
+                $boton_enviar  = false;
+                $mensaje_exito = true;
+
+                Formulario::disabled(" disabled=\"disabled\" ");
+            }
+        }
+        else
+        {
+            //Primera carga: el formulario se rellena con los datos de BBDD
+            Formulario::sincro__form_bbdd($registro);
+        }
+
+        Campo::val('paso', 1);
+
+        Formulario::cabecera(Template::volver('/usuarios/listado/0', OPERACION ." de usuarios"));
+
+        return Formulario::pintar('/usuarios/modi/'.$id, $boton_enviar, $mensaje_exito);
     }
+    //El formulario se ha enviado (POST con paso=1)
+    static function enviado(): bool
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && Campo::val('paso') == '1';
+    }
+
+
+    static function redirigir_listado()
+    {
+        ob_clean();
+        header("Location: /usuarios/listado/0");
+        exit;
+    }
+
+
     static function baja()
     {
-        
+        define("OPERACION", Idioma::lit('eliminacion'));
+
+        $id = (string) Campo::val('id');
+
+        if (!ctype_digit($id))
+            self::redirigir_listado();
+
+        $usuario  = new Usuario();
+        $registro = $usuario->recuperar($id);
+
+        if (!$registro)
+            self::redirigir_listado();
+
+        if (self::enviado())
+        {
+            $usuario->eliminar($id);
+            self::redirigir_listado();
+        }
+
+        //Se muestran siempre los datos de BBDD, no los enviados
+        Formulario::sincro__form_bbdd($registro);
+
+        self::inicializar_elementos();
+
+        Formulario::disabled(" disabled=\"disabled\" ");
+
+        Campo::val('paso', 1);
+
+        Formulario::cabecera(
+            Template::volver('/usuarios/listado/0', OPERACION ." de usuarios")
+            . "
+            <div class=\"alert theme-warning mb-5 mt-5\" role=\"alert\">
+                <p>". htmlspecialchars(Idioma::lit('confirmar_baja'), ENT_QUOTES, 'UTF-8') ."</p>
+            </div>
+            "
+        );
+
+        return Formulario::pintar('/usuarios/baja/'.$id, true);
     }
+
+
     static function alta()
     {
-        
+        define("OPERACION", Idioma::lit('alta'));
+
+        self::inicializar_elementos();
+
+        $boton_enviar  = true;
+        $mensaje_exito = false;
+
+        if (self::enviado())
+        {
+            if (!Formulario::validacion())
+            {
+                $usuario = new Usuario();
+
+                $usuario->insertar([
+                     'nombre'           => Campo::val('nombre')
+                    ,'apellido1'        => Campo::val('apellido1')
+                    ,'apellido2'        => Campo::val('apellido2')
+                    ,'fecha_nacimiento' => Campo::val('fecha_nacimiento')
+                    ,'email'            => Campo::val('email')
+                ]);
+
+                $boton_enviar  = false;
+                $mensaje_exito = true;
+
+                Formulario::disabled(" disabled=\"disabled\" ");
+            }
+        }
+
+        Campo::val('paso', 1);
+
+        Formulario::cabecera(Template::volver('/usuarios/listado/0', OPERACION ." de usuarios"));
+
+        return Formulario::pintar('/usuarios/alta', $boton_enviar, $mensaje_exito);
     }
     static function listado()
     {
